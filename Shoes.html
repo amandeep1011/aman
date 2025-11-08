@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stride - Premium Footwear Store</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Load Phosphor Icons for icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --primary-color: #2563eb; /* Blue 600 */
+            --secondary-color: #1e293b; /* Slate 800 */
+            --accent-color: #f59e0b; /* Amber 500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.25), 0 10px 15px -5px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1d4ed8 100%);
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.5);
+        }
+        .btn-primary.adding {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            animation: pulse-success 0.6s ease;
+        }
+        @keyframes pulse-success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .cart-modal-overlay, .confirm-modal-overlay {
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom scrollbar for better look */
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .modal-content::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+        .modal-content::-webkit-scrollbar-track {
+            background: #e5e7eb;
+        }
+
+        /* Hero Image - Enhanced with gradient overlay */
+        .hero-section {
+            background-image: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(30, 41, 59, 0.7) 100%), 
+                              url('https://picsum.photos/seed/stride2025/1200x500.jpg');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Hero text container with glassmorphism effect */
+        .hero-text-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Animated background shapes */
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Product image hover effect */
+        .product-image-container {
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        
+        .product-image {
+            transition: transform 0.5s ease;
+        }
+        
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        
+        /* Category badges */
+        .category-badge {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #d97706 100%);
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+        }
+        
+        /* Footer enhancement */
+        .footer-bg {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #0f172a 100%);
+        }
+        
+        /* Loading animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s infinite;
+        }
+        
+        /* Enhanced button styles */
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Price tag styling */
+        .price-tag {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        /* Cart item animation */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .cart-item {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        /* Toast notification enhancement */
+        .toast {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Cart icon bounce animation */
+        @keyframes cart-bounce {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.15) rotate(-5deg); }
+        }
+        
+        .cart-bounce {
+            animation: cart-bounce 0.6s ease;
+        }
+        
+        /* Added to cart animation */
+        @keyframes fly-to-cart {
+            0% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.3) rotate(360deg) translate(200px, -200px);
+            }
+        }
+        
+        .fly-to-cart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            animation: fly-to-cart 0.8s ease-out forwards;
+        }
+        
+        /* Loading spinner for add to cart button */
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#2563eb',
+                        'secondary': '#1e293b',
+                        'accent': '#f59e0b'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col font-inter">
+
+    <script>
+        // --- GLOBAL SETUP ---
+        let currentUserId = null;
+        let isAuthReady = false;
+        let confirmAction = () => {}; // Action to run when confirmation modal confirms
+        let useLocalStorage = true; // Flag to use localStorage instead of Firebase
+
+        const cartState = {
+            items: [],
+            total: 0.00,
+            count: 0,
+        };
+
+        // Mock Product Data
+        const products = [
+            { id: 'shoe-1', name: 'AirStride Racer', description: 'Ultra-lightweight performance shoe.', price: 169.99, imageUrl: 'https://ferracinishoes.com.au/cdn/shop/files/VOLTKNITMARINHO-D.jpg?v=1746509298&width=1000', category: 'Running' },
+            { id: 'shoe-2', name: 'AeroMax Trainer', description: 'Maximum cushion and stability for gym.', price: 185.50, imageUrl: 'https://cdn.media.amplience.net/i/scvl/127483_315406_1?fmt=auto', category: 'Training' },
+            { id: 'shoe-3', name: 'Stride Classic 99', description: 'Premium leather casual sneaker.', price: 110.00, imageUrl: 'https://stridesfootwear.co.uk/cdn/shop/files/Strides-027.jpg?v=1737903406&width=990', category: 'Casual' },
+            { id: 'shoe-4', name: 'Trail Blazer X', description: 'Rugged, all-weather hiking boot.', price: 145.99, imageUrl: 'https://trbzr.com/cdn/shop/products/120363-480-m-cascadia-16-womens-trail-running-shoe_550x@3x.jpg?v=1667630149', category: 'Hiking' },
+            { id: 'shoe-5', name: 'Volt Slip-On', description: 'Easy on-off, breathable mesh.', price: 75.00, imageUrl: 'https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_750,h_750/global/310888/01/fnd/IND/fmt/png/Softride-Pro-Echo-Men', category: 'Casual' },
+            { id: 'shoe-6', name: 'Elite Court 3', description: 'High-top design for ankle support.', price: 139.00, imageUrl: 'https://res.cloudinary.com/dbepcxgu9/image/upload/v1723981946/products/adidas-jeddens_WldXiY.webp', category: 'Basketball' },
+            { id: 'shoe-7', name: 'Urban Loafer', description: 'Sleek, modern comfort for the city.', price: 195.00, imageUrl: 'https://th.bing.com/th/id/R.835898d92226592bb14d7534abdec833?rik=4PmlGz3%2fNXuBBw&riu=http%3a%2f%2fwww.mengloria.com%2fcdn%2fshop%2fproducts%2f30_e6fc43e1-abbd-47b8-b944-115e92c0b52e.jpg%3fv%3d1664618597&ehk=qnohuGJFPmK5Bl2zd8wt%2bqKBfLpEwQmyA7lJnYmokEo%3d&risl=&pid=ImgRaw&r=0', category: 'Casual' },
+            { id: 'shoe-8', name: 'The Glide Sandal', description: 'Recovery comfort slide.', price: 55.00, imageUrl: 'https://cdn-img.poizonapp.com/pro-img/origin-img/20230506/1e50087d49e14da19347b22a446eed46.jpg?x-oss-process=image/format,webp', category: 'Recovery' },
+        ];
+        
+        // --- UTILITY FUNCTIONS ---
+        const formatPrice = (price) => `$${price.toFixed(2)}`;
+        const q = (selector) => document.querySelector(selector);
+        
+        /**
+         * Simulates a quick view, demonstrating enhanced UI interaction.
+         */
+        window.quickView = (productId) => {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            showAlertDialog(`Quick View: ${product.name}\n\nCategory: ${product.category}\nPrice: ${formatPrice(product.price)}\n\n${product.description}\n\n(A detailed product page would normally load here.)`);
+        }
+
+        /**
+         * Handles smooth scrolling for navigation links.
+         */
+        window.handleNavClick = (event, targetId) => {
+            event.preventDefault(); // Prevent default hash navigation
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        /**
+         * Creates a flying animation of the product image to the cart
+         */
+        function animateAddToCart(button, product) {
+            const productImage = button.closest('.product-card').querySelector('.product-image');
+            const cartIcon = q('#cart-count').parentElement;
+            
+            // Create flying image
+            const flyingImg = document.createElement('div');
+            flyingImg.className = 'fly-to-cart';
+            flyingImg.style.width = '50px';
+            flyingImg.style.height = '50px';
+            flyingImg.style.backgroundImage = `url(${product.imageUrl})`;
+            flyingImg.style.backgroundSize = 'cover';
+            flyingImg.style.borderRadius = '50%';
+            flyingImg.style.boxShadow = '0 4px 15px rgba(0,0,0,0.3)';
+            
+            // Position at the product image
+            const imgRect = productImage.getBoundingClientRect();
+            flyingImg.style.left = imgRect.left + imgRect.width / 2 - 25 + 'px';
+            flyingImg.style.top = imgRect.top + imgRect.height / 2 - 25 + 'px';
+            
+            document.body.appendChild(flyingImg);
+            
+            // Remove after animation
+            setTimeout(() => {
+                flyingImg.remove();
+            }, 800);
+            
+            // Animate cart icon
+            cartIcon.classList.add('cart-bounce');
+            setTimeout(() => {
+                cartIcon.classList.remove('cart-bounce');
+            }, 600);
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = async () => {
+            // Initialize with localStorage
+            currentUserId = localStorage.getItem('stride_user_id') || 'user_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('stride_user_id', currentUserId);
+            isAuthReady = true;
+            
+            console.log("App Ready. User ID:", currentUserId);
+            q('#user-id-display').textContent = `User ID: ${currentUserId.substring(0, 8)}...`;
+            
+            loadCartFromStorage();
+            renderProductList();
+        };
+
+        // --- LOCALSTORAGE CART FUNCTIONS ---
+        
+        function loadCartFromStorage() {
+            const savedCart = localStorage.getItem(`stride_cart_${currentUserId}`);
+            if (savedCart) {
+                cartState.items = JSON.parse(savedCart);
+            } else {
+                cartState.items = [];
+            }
+            
+            // Recalculate totals
+            cartState.count = cartState.items.reduce((acc, item) => acc + item.quantity, 0);
+            cartState.total = cartState.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            
+            renderCartHeaderCount();
+            renderCartModal();
+        }
+
+        function saveCartToStorage() {
+            localStorage.setItem(`stride_cart_${currentUserId}`, JSON.stringify(cartState.items));
+        }
+
+        // --- CART OPERATIONS ---
+
+        /**
+         * Adds an item to the cart or increments its quantity.
+         */
+        window.addToCart = async (productId, buttonElement) => {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const button = buttonElement || event.target.closest('button');
+            const originalContent = button.innerHTML;
+            
+            // Show loading state
+            button.disabled = true;
+            button.innerHTML = '<div class="spinner mx-auto"></div>';
+            
+            // Simulate async operation
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            try {
+                const existingItemIndex = cartState.items.findIndex(item => item.id === productId);
+
+                if (existingItemIndex > -1) {
+                    cartState.items[existingItemIndex].quantity += 1;
+                } else {
+                    cartState.items.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        quantity: 1,
+                        imageUrl: product.imageUrl
+                    });
+                }
+                
+                // Save to localStorage
+                saveCartToStorage();
+                
+                // Recalculate totals
+                cartState.count = cartState.items.reduce((acc, item) => acc + item.quantity, 0);
+                cartState.total = cartState.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+                
+                // Success feedback
+                button.classList.add('adding');
+                button.innerHTML = '<i class="ph-check-fill text-lg mr-1"></i> Added!';
+                
+                // Animate add to cart
+                animateAddToCart(button, product);
+                
+                // Show success toast
+                showToast(`Added 1x ${product.name} to cart!`);
+                
+                // Update UI
+                renderCartHeaderCount();
+                renderCartModal();
+                
+                // Reset button after delay
+                setTimeout(() => {
+                    button.classList.remove('adding');
+                    button.innerHTML = originalContent;
+                    button.disabled = false;
+                }, 1500);
+                
+            } catch (error) {
+                console.error("Add to cart failed: ", error);
+                button.innerHTML = originalContent;
+                button.disabled = false;
+                showToast("Failed to add item to cart. Please try again.", true);
+            }
+        };
+
+        /**
+         * Updates the quantity of a specific item in the cart.
+         */
+        window.updateQuantity = async (productId, newQuantity) => {
+            if (newQuantity < 0) return;
+
+            const itemIndex = cartState.items.findIndex(item => item.id === productId);
+            if (itemIndex > -1) {
+                if (newQuantity === 0) {
+                    cartState.items.splice(itemIndex, 1);
+                    showToast("Item removed from cart.");
+                } else {
+                    cartState.items[itemIndex].quantity = newQuantity;
+                }
+                
+                // Save to localStorage
+                saveCartToStorage();
+                
+                // Recalculate totals
+                cartState.count = cartState.items.reduce((acc, item) => acc + item.quantity, 0);
+                cartState.total = cartState.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+                
+                // Update UI
+                renderCartHeaderCount();
+                renderCartModal();
+            }
+        };
+
+        /**
+         * Clears the entire cart after user confirmation.
+         */
+        window.clearCart = () => {
+             if (!cartState.items.length) {
+                showToast("The cart is already empty.", true);
+                return;
+             }
+             showConfirmationModal("Are you sure you want to clear your entire cart? This action cannot be undone.", async () => {
+                cartState.items = [];
+                saveCartToStorage();
+                
+                // Recalculate totals
+                cartState.count = 0;
+                cartState.total = 0;
+                
+                showToast("Your cart has been completely emptied!", false);
+                toggleCartModal(false);
+                renderCartHeaderCount();
+                renderCartModal();
+            });
+        };
+
+        window.checkout = () => {
+             if (cartState.items.length === 0) {
+                showToast("Your cart is empty. Nothing to check out!", true);
+                return;
+             }
+             // Simulate checkout process using a custom alert modal
+             showAlertDialog(`Thank you for your purchase! Your order total is ${formatPrice(cartState.total)}. This transaction is mocked.`);
+             // A real app would transition to a payment page here.
+        };
+
+        // --- MODAL & TOAST CONTROLS ---
+        
+        window.toggleCartModal = (show) => {
+            const modal = q('#cart-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.querySelector('.modal-content').classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                modal.querySelector('.modal-content').classList.add('translate-x-full');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        };
+
+        window.showConfirmationModal = (message, onConfirm) => {
+            q('#confirm-message').textContent = message;
+            confirmAction = onConfirm;
+            q('#confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeConfirmationModal = (confirmed) => {
+            q('#confirm-modal').classList.add('hidden');
+            if (confirmed && typeof confirmAction === 'function') {
+                confirmAction();
+            }
+            confirmAction = () => {}; // Reset action
+        };
+
+        window.showAlertDialog = (message) => {
+            q('#alert-message').textContent = message;
+            q('#alert-modal').classList.remove('hidden');
+        };
+
+        window.closeAlertDialog = () => {
+            q('#alert-modal').classList.add('hidden');
+        };
+        
+        function showToast(message, isError = false) {
+            const toast = q('#toast-message');
+            if (!toast) return;
+
+            toast.textContent = message;
+            
+            if (isError) {
+                toast.classList.add('error');
+                toast.classList.remove('toast');
+            } else {
+                toast.classList.add('toast');
+                toast.classList.remove('error');
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-full');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-full');
+            }, 3000);
+        }
+
+        // --- UI RENDERING FUNCTIONS ---
+        
+        function renderProductList() {
+            const productGrid = q('#product-grid');
+            if (!productGrid) return;
+            
+            // Remove placeholders before rendering real products
+            productGrid.innerHTML = '';
+
+            productGrid.innerHTML = products.map(p => `
+                <div class="product-card bg-white rounded-xl shadow-lg flex flex-col justify-between border border-gray-100 relative group overflow-hidden">
+                    <!-- Category Badge -->
+                    <div class="absolute top-4 left-4 z-10">
+                        <span class="category-badge text-white text-xs font-bold px-3 py-1 rounded-full">${p.category}</span>
+                    </div>
+                    <!-- Quick View Button -->
+                    <button onclick="quickView('${p.id}')"
+                            class="absolute top-4 right-4 z-10 p-2 bg-white/80 backdrop-blur-sm rounded-full text-secondary opacity-0 group-hover:opacity-100 transition duration-300 transform group-hover:scale-105 hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary/50"
+                            aria-label="Quick View">
+                        <i class="ph-eye-fill text-xl"></i>
+                    </button>
+                    <div class="product-image-container">
+                        <img src="${p.imageUrl}" alt="${p.name}" class="product-image w-full h-48 object-cover">
+                    </div>
+                    <div class="p-5 flex flex-col flex-grow">
+                        <h3 class="text-xl font-bold mb-2">${p.name}</h3>
+                        <p class="text-gray-500 text-sm mb-4 flex-grow">${p.description}</p>
+                        <div class="flex items-center justify-between mt-auto">
+                            <div class="price-tag px-3 py-1 rounded-lg">
+                                <span class="text-2xl font-bold text-primary">${formatPrice(p.price)}</span>
+                            </div>
+                            <button onclick="addToCart('${p.id}', this)"
+                                class="btn-primary text-white py-2 px-4 rounded-full font-semibold shadow-md hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-primary/50 text-sm transition duration-200">
+                                <i class="ph-shopping-bag-fill text-lg mr-1"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderCartHeaderCount() {
+            const cartCountElement = q('#cart-count');
+            const cartModalCountElement = q('#cart-item-count-modal');
+
+            if(cartCountElement) {
+                cartCountElement.textContent = cartState.count;
+                cartCountElement.classList.toggle('hidden', cartState.count === 0);
+            }
+            if(cartModalCountElement) {
+                cartModalCountElement.textContent = cartState.count;
+            }
+        }
+
+        function renderCartModal() {
+            const cartItemsContainer = q('#cart-items-container');
+            const cartTotalElement = q('#cart-total');
+            const checkoutButton = q('#checkout-button');
+
+            if (!cartItemsContainer) return;
+
+            if (cartState.items.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-center text-gray-500 py-8"><i class="ph-shopping-bag-open-fill text-4xl mb-2 text-gray-300"></i><br>Your cart is empty! Time to lace up and shop.</p>';
+                cartTotalElement.textContent = formatPrice(0);
+                checkoutButton.disabled = true;
+                checkoutButton.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+            
+            checkoutButton.disabled = false;
+            checkoutButton.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            cartItemsContainer.innerHTML = cartState.items.map(item => `
+                <div class="cart-item flex items-center space-x-4 border-b pb-4 mb-4 last:border-b-0 last:pb-0 last:mb-0">
+                    <img src="${item.imageUrl}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg flex-shrink-0 border border-gray-200">
+                    <div class="flex-grow min-w-0">
+                        <h4 class="font-semibold text-secondary truncate">${item.name}</h4>
+                        <p class="text-sm text-gray-600">${formatPrice(item.price)} x ${item.quantity}</p>
+                        <p class="font-bold text-primary">${formatPrice(item.price * item.quantity)}</p>
+                    </div>
+                    <div class="flex items-center border border-gray-300 rounded-full overflow-hidden flex-shrink-0">
+                        <button onclick="updateQuantity('${item.id}', ${item.quantity - 1})" 
+                                class="w-8 h-8 flex items-center justify-center text-lg hover:bg-red-50 transition duration-150"
+                                aria-label="Decrease quantity">
+                            <i class="ph-minus-bold text-sm"></i>
+                        </button>
+                        <span class="w-8 text-center text-sm font-medium">${item.quantity}</span>
+                        <button onclick="updateQuantity('${item.id}', ${item.quantity + 1})" 
+                                class="w-8 h-8 flex items-center justify-center text-lg hover:bg-green-50 transition duration-150"
+                                aria-label="Increase quantity">
+                            <i class="ph-plus-bold text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            cartTotalElement.textContent = formatPrice(cartState.total);
+        }
+
+    </script>
+
+    <!-- HEADER (Navigation) -->
+    <header class="sticky top-0 bg-white shadow-md z-20 backdrop-blur-lg bg-opacity-95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <a href="#" class="text-3xl font-extrabold text-secondary tracking-tight hover:text-primary transition duration-150">
+                    <span class="text-primary">S</span>tride
+                </a>
+                
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex space-x-8 text-lg font-medium">
+                    <!-- Nav links now use smooth scrolling to the product grid section -->
+                    <a href="#product-grid-section" class="text-gray-600 hover:text-primary transition duration-150" onclick="handleNavClick(event, 'product-grid-section')">Shop</a>
+                    <a href="#product-grid-section" class="text-gray-600 hover:text-primary transition duration-150" onclick="handleNavClick(event, 'product-grid-section')">Men</a>
+                    <a href="#product-grid-section" class="text-gray-600 hover:text-primary transition duration-150" onclick="handleNavClick(event, 'product-grid-section')">Women</a>
+                    <a href="#" class="text-gray-600 hover:text-primary transition duration-150">Contact</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                     <!-- User ID for Debugging/Identification -->
+                    <span id="user-id-display" class="text-xs text-gray-500 truncate max-w-[80px] sm:max-w-[150px] md:max-w-full">Loading User...</span>
+                    
+                    <!-- Cart Button -->
+                    <button onclick="toggleCartModal(true)" 
+                            class="relative p-3 rounded-full bg-gray-100 hover:bg-gray-200 transition duration-150 focus:outline-none focus:ring-2 focus:ring-primary">
+                        <i class="ph-shopping-cart-fill text-xl text-secondary"></i>
+                        <span id="cart-count" 
+                              class="hidden absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full min-w-[20px] min-h-[20px]">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <div class="hero-section text-white py-24 sm:py-32 flex items-center relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left relative z-10">
+            <div class="hero-text-container inline-block max-w-lg">
+                <h2 class="text-5xl sm:text-6xl font-extrabold mb-4 tracking-tight">
+                    Step Into Tomorrow
+                </h2>
+                <p class="text-xl sm:text-2xl font-medium mb-6">
+                    Discover the latest in running, training, and casual footwear technology.
+                </p>
+                <!-- Hero link also uses smooth scroll -->
+                <a href="#product-grid-section" onclick="handleNavClick(event, 'product-grid-section')" class="inline-block btn-primary text-white py-3 px-8 rounded-full text-lg font-bold shadow-2xl transition duration-200">
+                    Shop New Arrivals
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- PROMOTIONAL BANNERS SECTION -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col md:flex-row gap-6">
+            <!-- Banner 1 -->
+            <div class="w-full md:w-1/2 bg-gradient-to-r from-gray-900 to-gray-800 text-white p-8 rounded-xl shadow-xl flex flex-col justify-between h-48 sm:h-64 transform hover:scale-105 transition duration-300">
+                <div>
+                    <h3 class="text-3xl font-extrabold mb-1">FREE SHIPPING</h3>
+                    <p class="text-gray-300 text-lg">On all orders over $150. Limited time offer!</p>
+                </div>
+                <a href="#" class="text-primary font-bold hover:text-blue-400 transition flex items-center">
+                    Details <i class="ph-arrow-right-bold ml-1"></i>
+                </a>
+            </div>
+            <!-- Banner 2 -->
+            <div class="w-full md:w-1/2 bg-gradient-to-r from-primary to-blue-700 text-white p-8 rounded-xl shadow-xl flex flex-col justify-between h-48 sm:h-64 transform hover:scale-105 transition duration-300">
+                <div>
+                    <h3 class="text-3xl font-extrabold mb-1">20% OFF Trainers</h3>
+                    <p class="text-blue-100 text-lg">Your next gym session deserves an upgrade. Shop now.</p>
+                </div>
+                <a href="#" class="text-white font-bold hover:text-gray-200 transition flex items-center">
+                    Explore Collection <i class="ph-arrow-right-bold ml-1"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="product-grid-section">
+        <h2 class="text-4xl font-extrabold text-secondary mb-10 text-center">Featured Footwear</h2>
+        
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Initial content will be overwritten by JS on load, but these placeholders offer quick visual feedback before data loads -->
+             <div class="product-card bg-white p-6 rounded-xl shadow-lg flex flex-col justify-between border border-gray-100 animate-pulse-slow">
+                <div class="w-full h-40 bg-gray-200 rounded-lg mb-4"></div>
+                <div class="h-6 bg-gray-300 rounded w-3/4 mb-1"></div>
+                <div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div>
+                <div class="flex items-center justify-between mt-auto">
+                    <div class="h-8 bg-gray-300 rounded w-1/4"></div>
+                    <div class="h-10 bg-gray-300 rounded-full w-1/3"></div>
+                </div>
+            </div>
+             <div class="product-card bg-white p-6 rounded-xl shadow-lg flex flex-col justify-between border border-gray-100 animate-pulse-slow">
+                <div class="w-full h-40 bg-gray-200 rounded-lg mb-4"></div>
+                <div class="h-6 bg-gray-300 rounded w-3/4 mb-1"></div>
+                <div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div>
+                <div class="flex items-center justify-between mt-auto">
+                    <div class="h-8 bg-gray-300 rounded w-1/4"></div>
+                    <div class="h-10 bg-gray-300 rounded-full w-1/3"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer-bg text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h4 class="font-bold text-primary mb-3">Shop</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-white transition">Men's</a></li>
+                        <li><a href="#" class="hover:text-white transition">Women's</a></li>
+                        <li><a href="#" class="hover:text-white transition">Sale</a></li>
+                        <li><a href="#" class="hover:text-white transition">Gift Cards</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-primary mb-3">Support</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition">Shipping</a></li>
+                        <li><a href="#" class="hover:text-white transition">Returns</a></li>
+                    </ul>
+                </div>
+                <div class="col-span-2 md:col-span-2">
+                    <h4 class="font-bold text-primary mb-3">Connect</h4>
+                    <p class="text-sm text-gray-300">Follow us on social media for the latest drops and offers.</p>
+                    <div class="flex space-x-4 mt-3 text-2xl">
+                        <i class="ph-instagram-logo-fill hover:text-white transition cursor-pointer"></i>
+                        <i class="ph-twitter-logo-fill hover:text-white transition cursor-pointer"></i>
+                        <i class="ph-facebook-logo-fill hover:text-white transition cursor-pointer"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-6 text-center text-xs text-gray-400">
+                &copy; 2025 Stride Footwear. All rights reserved. Cart is persistent via LocalStorage.
+            </div>
+        </div>
+    </footer>
+
+    <!-- CART MODAL (Sidebar/Drawer) -->
+    <div id="cart-modal" class="cart-modal-overlay hidden fixed inset-0 z-50 overflow-y-auto" onclick="if(event.target === this) toggleCartModal(false)">
+        <div class="flex h-full justify-end">
+            <!-- Cart Content -->
+            <div class="modal-content transform translate-x-full w-full max-w-sm bg-white shadow-2xl flex flex-col">
+                <!-- Header -->
+                <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                    <h3 class="text-2xl font-bold text-secondary">Your Cart</h3>
+                    <button onclick="toggleCartModal(false)" 
+                            class="p-2 text-gray-500 hover:text-gray-900 rounded-full hover:bg-gray-100 transition duration-150"
+                            aria-label="Close cart">
+                        <i class="ph-x-bold text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Cart Items List -->
+                <div id="cart-items-container" class="flex-grow p-6 overflow-y-auto">
+                    <p class="text-center text-gray-500 py-8">Loading cart...</p>
+                </div>
+
+                <!-- Footer/Summary -->
+                <div class="p-6 border-t bg-white sticky bottom-0 z-10">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-lg font-semibold text-secondary">Subtotal:</span>
+                        <span id="cart-total" class="text-2xl font-extrabold text-primary">$0.00</span>
+                    </div>
+                    <button id="checkout-button" onclick="checkout()"
+                            class="w-full btn-primary text-white py-3 rounded-xl text-lg font-bold shadow-lg focus:outline-none focus:ring-4 focus:ring-primary/50 disabled:opacity-50 disabled:cursor-not-allowed transition duration-200">
+                        Proceed to Checkout
+                    </button>
+                    <!-- Clear Cart Button -->
+                    <button onclick="clearCart()" 
+                            class="w-full text-sm text-center text-red-500 py-2 mt-2 hover:text-red-700 transition duration-150">
+                        Clear Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL (Custom replacement for window.confirm) -->
+    <div id="confirm-modal" class="confirm-modal-overlay hidden fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-8 shadow-2xl max-w-sm w-full transform transition-all duration-300">
+            <h4 class="text-xl font-bold mb-4 text-secondary">Confirm Action</h4>
+            <p id="confirm-message" class="text-gray-600 mb-6">Are you sure?</p>
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeConfirmationModal(false)" class="px-4 py-2 text-sm font-medium text-gray-700 rounded-lg border border-gray-300 hover:bg-gray-50 transition">
+                    Cancel
+                </button>
+                <button onclick="closeConfirmationModal(true)" class="px-4 py-2 text-sm font-medium btn-primary text-white rounded-lg transition">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERT MODAL (Custom replacement for window.alert) -->
+    <div id="alert-modal" class="confirm-modal-overlay hidden fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-8 shadow-2xl max-w-sm w-full transform transition-all duration-300">
+            <h4 class="text-xl font-bold mb-4 text-primary">Notification</h4>
+            <p id="alert-message" class="text-gray-600 mb-6">Message.</p>
+            <div class="flex justify-end">
+                <button onclick="closeAlertDialog()" class="px-4 py-2 text-sm font-medium btn-primary text-white rounded-lg transition">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST Notification -->
+    <div id="toast-message" class="fixed bottom-4 right-4 z-[100] transform translate-y-full opacity-0 
+                                   p-4 rounded-xl shadow-xl text-white font-medium transition-all duration-300 ease-in-out">
+        Message
+    </div>
+</body>
+</html>
